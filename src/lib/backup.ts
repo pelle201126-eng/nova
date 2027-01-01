@@ -31,6 +31,7 @@ export const conformSettings = (raw: unknown): Settings => {
   if (!isObj(raw)) return d
   const s = conform(d, raw)
   s.notify = conform(d.notify, s.notify)
+  s.push = conform(d.push, s.push as unknown as Record<string, unknown>)
   s.focus = conform(d.focus, s.focus)
   const known = defaultWidgets()
   const kept = s.widgets.filter((w, i, a) => isObj(w) && known.some((k) => k.id === w.id) && a.findIndex((x) => x.id === w.id) === i)

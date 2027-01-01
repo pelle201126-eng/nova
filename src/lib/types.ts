@@ -113,6 +113,18 @@ export interface Notice extends Entity {
 export type WidgetId = 'stats' | 'today' | 'deadlines' | 'projects' | 'goals' | 'habits' | 'events' | 'week'
 export interface WidgetPref { id: WidgetId; visible: boolean }
 
+/** Inställningar för pushnotiser. Om de är på eller av hör till enheten och sparas i lib/push.ts. */
+export interface PushPrefs {
+  tone: 'kind' | 'cheer' | 'sassy'
+  time: string
+  from: string
+  to: string
+  max: number
+  streak: boolean
+  milestones: boolean
+  comeback: boolean
+}
+
 export interface Settings {
   id: 'settings'
   name: string
@@ -124,6 +136,7 @@ export interface Settings {
   dateFormat: 'long' | 'iso' | 'numeric'
   weekStart: 0 | 1 // 0 = måndag, 1 = söndag
   notify: { deadline: boolean; project: boolean; goal: boolean; habit: boolean }
+  push: PushPrefs
   widgets: WidgetPref[]
   focus: { work: number; short: number; long: number; rounds: number }
   onboarded: boolean

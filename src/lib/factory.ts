@@ -15,6 +15,7 @@ export const newInbox = (x: Partial<InboxItem> = {}): InboxItem => ({ ...base(),
 export const defaultWidgets = (): WidgetPref[] => (['stats', 'today', 'events', 'habits', 'deadlines', 'projects', 'goals', 'week'] as const).map((id) => ({ id, visible: true }))
 export const defaultSettings = (): Settings => ({
   id: 'settings', name: '', role: '', theme: 'dark', accent: 'is', lang: 'sv', timezone: 'auto', dateFormat: 'long', weekStart: 0,
-  notify: { deadline: true, project: true, goal: true, habit: true }, widgets: defaultWidgets(),
+  notify: { deadline: true, project: true, goal: true, habit: true }, push: { tone: 'cheer', time: '18:00', from: '08:00', to: '22:00', max: 2, streak: true, milestones: true, comeback: true },
+  widgets: defaultWidgets(),
   focus: { work: 25, short: 5, long: 15, rounds: 4 }, onboarded: false,
 })
