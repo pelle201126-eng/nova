@@ -1,6 +1,8 @@
 import { Download, Keyboard, RotateCcw, Trash2, Upload } from 'lucide-react'
 import { useRef, useState, type ReactNode } from 'react'
+import { PushSettings } from '../components/push'
 import { Button, Card, cx, Field, Page, Select, Toggle } from '../components/ui'
+import { disablePush } from '../lib/push'
 import { exportBackup, parseBackup } from '../lib/backup'
 import { formatDate, today } from '../lib/dates'
 import { defaultSettings, defaultWidgets } from '../lib/factory'
@@ -47,19 +49,20 @@ export default function Settings() {
           <Row title={t('Datumformat')} text={t('Exempel: {x}', { x: formatDate('2026-03-07') })}><Select className={sel} label={t('Datumformat')} value={s.dateFormat} onChange={(dateFormat) => set({ dateFormat })} options={[['long', t('7 mars 2026')], ['iso', '2026-03-07'], ['numeric', '7/3 2026']]} /></Row>
           <Row title={t('Veckans första dag')}><Select className={sel} label={t('Veckans första dag')} value={String(s.weekStart) as '0' | '1'} onChange={(v) => set({ weekStart: +v as 0 | 1 })} options={[['0', t('Måndag')], ['1', t('Söndag')]]} /></Row>
         </Card>
-        <Card title={t('Notiser')} pad={false}>
+        <PushSettings />
+        <Card title={t('Notiser i appen')} pad={false}>
           {([['deadline', t('Deadlines'), t('När en uppgift ska vara klar idag eller imorgon, eller är försenad.')], ['project', t('Projekt'), t('Vid 25, 50, 75 och 100 procent.')], ['goal', t('Mål'), t('Vid 25, 50, 75 och 100 procent.')], ['habit', t('Vanor'), t('Vid den tid du har valt för vanan.')]] as const).map(([k, title, text]) => <Row key={k} title={title} text={text}><Toggle label={title} on={s.notify[k]} onChange={(v) => set({ notify: { ...s.notify, [k]: v } })} /></Row>)}
-          <p className="px-4 py-3 text-[13px] text-faint">{t('Notiserna visas i NOVA när appen är öppen.')}</p>
+          <p className="px-4 py-3 text-[13px] text-faint">{t('Syns under klockan i menyn.')}</p>
         </Card>
         <Card title={t('Översikten')} pad={false} action={<Button kind="ghost" icon={RotateCcw} className="-mr-2" onClick={() => set({ widgets: defaultWidgets() })}>{t('Återställ')}</Button>}>{s.widgets.map((w) => <Row key={w.id} title={names[w.id]}><Toggle label={names[w.id]} on={w.visible} onChange={(visible) => set({ widgets: s.widgets.map((x) => (x.id === w.id ? { ...x, visible } : x)) })} /></Row>)}</Card>
         <Card title={t('Kortkommandon')} pad={false}><Row title={t('Styr NOVA med tangentbordet')}><Button icon={Keyboard} onClick={() => useUI.setState({ help: true })}>{t('Visa alla')}</Button></Row></Card>
         <Card title={t('Dina data')} pad={false}>
-          <Row title={t('Exportera')} text={t('Allt ligger bara i den här webbläsaren. Spara en kopia ibland.')}><Button icon={Download} onClick={save}>{t('Ladda ned kopia')}</Button></Row>
+          <Row title={t('Exportera')} text={t('Dina data ligger i den här webbläsaren. Spara en kopia ibland.')}><Button icon={Download} onClick={save}>{t('Ladda ned kopia')}</Button></Row>
           <Row title={t('Importera')} text={t('Ersätter allt som finns i NOVA nu.')}><Button icon={Upload} onClick={() => file.current!.click()}>{t('Välj fil')}</Button><input ref={file} type="file" accept="application/json,.json" aria-label={t('Välj fil')} className="hidden" onChange={(e) => { void read(e.target.files?.[0]); e.target.value = '' }} /></Row>
           {error && <p role="alert" className="border-b border-line px-4 py-3 text-danger">{error}</p>}
           {pending && <Row title={t('Ersätta allt med innehållet i filen?')} text={t('{a} uppgifter, {b} projekt, {c} mål och {d} anteckningar.', { a: pending.data.tasks.length, b: pending.data.projects.length, c: pending.data.goals.length, d: pending.data.notes.length })}><span className="flex gap-2"><Button kind="ghost" onClick={() => setPending(null)}>{t('Avbryt')}</Button><Button kind="primary" onClick={async () => { await replaceAll(pending.data, { ...pending.settings, onboarded: true }); setPending(null); toast(t('Importen är klar')) }}>{t('Ersätt')}</Button></span></Row>}
           <Row title={wipe ? t('Radera allt? Det går inte att ångra.') : t('Återställ NOVA')} text={wipe ? undefined : t('Tar bort allt innehåll och alla inställningar.')}>
-            {wipe ? <span className="flex gap-2"><Button kind="ghost" onClick={() => setWipe(false)}>{t('Avbryt')}</Button><Button kind="danger" icon={Trash2} className="border border-line" onClick={() => replaceAll(emptyData(), defaultSettings())}>{t('Radera allt')}</Button></span> : <Button kind="danger" icon={Trash2} onClick={() => setWipe(true)}>{t('Återställ')}</Button>}
+            {wipe ? <span className="flex gap-2"><Button kind="ghost" onClick={() => setWipe(false)}>{t('Avbryt')}</Button><Button kind="danger" icon={Trash2} className="border border-line" onClick={async () => { await disablePush().catch((e) => console.warn(e)); await replaceAll(emptyData(), defaultSettings()) }}>{t('Radera allt')}</Button></span> : <Button kind="danger" icon={Trash2} onClick={() => setWipe(true)}>{t('Återställ')}</Button>}
           </Row>
         </Card>
       </div>
