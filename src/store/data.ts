@@ -4,6 +4,8 @@ import { clock, setDatePrefs, today } from '../lib/dates'
 import { defaultSettings, newTask } from '../lib/factory'
 import { setLang, t } from '../lib/i18n'
 import { deriveNotices } from '../lib/notify'
+import { syncPush } from '../lib/push'
+import { streaks } from '../lib/habits'
 import { emptyData, type Data, type InboxItem, type Settings, type Status, type TableName, type Tables, type Task } from '../lib/types'
 import { storage } from '../storage'
 import { toast } from './ui'
@@ -85,7 +87,12 @@ export const setStatus = (id: string, status: Status) => {
 
 export function toggleHabit(id: string, day: string) {
   const h = useData.getState().habits.find((r) => r.id === id)
-  if (h) put('habits', { ...h, log: h.log.includes(day) ? h.log.filter((d) => d !== day) : [...h.log, day].sort() })
+  if (!h) return
+  const on = !h.log.includes(day), next = { ...h, log: on ? [...h.log, day].sort() : h.log.filter((d) => d !== day) }
+  put('habits', next)
+  if (!on || day !== today()) return
+  const s = streaks(next, day)
+  if (s.unit === 'day' && [3, 7, 14, 30, 50, 100, 200, 365, 500, 1000].includes(s.current)) toast(t('{n} dagar i rad med {x}!', { n: s.current, x: h.name }))
 }
 
 /** Gör en inkorgspost till en uppgift och markerar den som behandlad. */
@@ -127,9 +134,16 @@ export function refreshNotices() {
 export function startSync() {
   let timer: ReturnType<typeof setTimeout>
   const soon = () => { clearTimeout(timer); timer = setTimeout(refreshNotices, 400) }
+  // Notisservern får veta direkt när en vana ändras, så att den inte påminner om något som är gjort.
+  let pushTimer: ReturnType<typeof setTimeout>
+  const pushSoon = () => { clearTimeout(pushTimer); pushTimer = setTimeout(() => { const s = useData.getState(); if (s.ready && s.settings.onboarded) syncPush(s).catch((e) => console.warn(e)) }, 1000) }
+  const seen = () => { if (document.visibilityState === 'visible') pushSoon() }
+  const p = useData.subscribe((n, o) => { if (n.habits !== o.habits || n.settings !== o.settings) pushSoon() })
+  document.addEventListener('visibilitychange', seen)
+  addEventListener('online', seen)
   const a = useData.subscribe(soon)
   const b = storage.onExternalChange(() => { void loadAll() })
   const c = setInterval(refreshNotices, 60_000)
   soon()
-  return () => { a(); b(); clearInterval(c); clearTimeout(timer) }
+  return () => { p(); clearTimeout(pushTimer); document.removeEventListener('visibilitychange', seen); removeEventListener('online', seen); a(); b(); clearInterval(c); clearTimeout(timer) }
 }
