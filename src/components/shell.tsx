@@ -73,7 +73,7 @@ export function Onboarding() {
       <form className="rise w-full max-w-sm" onSubmit={(e) => { e.preventDefault(); begin(false) }}>
         <span className="text-accent"><Logo size={34} /></span>
         <h1 className="mt-5 text-2xl font-semibold tracking-tight">{t('Välkommen till NOVA')}</h1>
-        <p className="mt-2 mb-6 text-mute">{t('Uppgifter, projekt, mål, vanor och fokus på ett ställe. Allt sparas i den här webbläsaren och skickas ingenstans.')}</p>
+        <p className="mt-2 mb-6 text-mute">{t('Uppgifter, projekt, mål, vanor och fokus på ett ställe. Allt sparas i den här webbläsaren. Inget skickas iväg om du inte slår på pushnotiser.')}</p>
         <Field label={t('Vad heter du?')}><input autoFocus className="field" value={name} onChange={(e) => setName(e.target.value)} autoComplete="given-name" /></Field>
         <div className="mt-4 grid gap-2">
           <Button kind="primary" type="submit" className="h-10">{t('Börja med ett tomt NOVA')}</Button>

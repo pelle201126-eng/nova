@@ -167,7 +167,7 @@ function HabitForm({ id, preset }: Extract<Dialog, { type: 'habit' }>) {
           {weekdays().map((w, i) => <button key={w} type="button" aria-pressed={s.days.includes(i)} onClick={() => set({ schedule: { type: 'custom', days: s.days.includes(i) ? s.days.filter((x) => x !== i) : [...s.days, i] } })} className={cx('h-9 rounded-lg border', s.days.includes(i) ? 'border-accent bg-accent text-on-accent' : 'border-line text-mute hover:border-strong')}>{w}</button>)}
         </div>
       )}
-      <Field label={t('Påminnelse i NOVA (valfritt)')}><input type="time" className="field" value={d.reminder ?? ''} onChange={(e) => set({ reminder: opt(e.target.value) })} /></Field>
+      <Field label={t('Egen påminnelsetid (valfritt)')}><input type="time" className="field" value={d.reminder ?? ''} onChange={(e) => set({ reminder: opt(e.target.value) })} /></Field>
     </FormPanel>
   )
 }
