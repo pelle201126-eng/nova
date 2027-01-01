@@ -1,0 +1,10 @@
+{
+  // Notisservern för NOVA. Själva appen ligger på GitHub Pages.
+  "name": "nova-notiser",
+  "main": "server/src/index.ts",
+  "compatibility_date": "2026-10-01",
+  "workers_dev": true,
+  "d1_databases": [{ "binding": "DB", "database_name": "nova-notiser", "database_id": "48a6c891-1402-4078-8e14-1daa3e2909f8" }],
+  "triggers": { "crons": ["*/5 * * * *"] },
+  "observability": { "enabled": true }
+}
