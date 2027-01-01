@@ -1,0 +1,81 @@
+@import 'tailwindcss';
+@import '@fontsource-variable/geist/wght.css';
+
+@theme inline {
+  --font-sans: 'Geist Variable', ui-sans-serif, system-ui, sans-serif;
+  --color-bg: var(--bg);
+  --color-side: var(--side);
+  --color-panel: var(--panel);
+  --color-raised: var(--raised);
+  --color-hover: var(--hover);
+  --color-line: var(--line);
+  --color-strong: var(--strong);
+  --color-ink: var(--ink);
+  --color-mute: var(--mute);
+  --color-faint: var(--faint);
+  --color-accent: var(--accent);
+  --color-on-accent: var(--on-accent);
+  --color-danger: var(--danger);
+  --color-warn: var(--warn);
+}
+
+:root {
+  color-scheme: dark;
+  --bg: #0b0b0c; --side: #0f0f11; --panel: #121214; --raised: #19191c; --hover: #1d1d21;
+  --line: #232327; --strong: #34343a;
+  --ink: #ededef; --mute: #a3a3ab; --faint: #85858f;
+  --danger: #ee8079; --warn: #dcb267;
+  --ev-blue: #86b4dc; --ev-green: #8fc39a; --ev-amber: #dcb267; --ev-rose: #e3919b; --ev-gray: #a3a3ab;
+  --accent: #8fbce0; --on-accent: #0c1620;
+}
+:root[data-accent='salvia'] { --accent: #97c2a3; --on-accent: #0d1810; }
+:root[data-accent='koppar'] { --accent: #dd9f7c; --on-accent: #1f120a; }
+:root[data-accent='ros'] { --accent: #dc98ad; --on-accent: #200e14; }
+:root[data-accent='lavendel'] { --accent: #aaa6e0; --on-accent: #13122a; }
+:root[data-accent='grafit'] { --accent: #dcdce0; --on-accent: #131315; }
+
+:root[data-theme='light'] {
+  color-scheme: light;
+  --bg: #ffffff; --side: #f8f8f9; --panel: #ffffff; --raised: #f5f5f6; --hover: #f0f0f2;
+  --line: #e6e6e9; --strong: #cfcfd5;
+  --ink: #18181b; --mute: #55555e; --faint: #6d6d77;
+  --danger: #b93a32; --warn: #8a6111;
+  --ev-blue: #2f6a9c; --ev-green: #35734a; --ev-amber: #8a6111; --ev-rose: #a93f50; --ev-gray: #55555e;
+  --accent: #2b6797; --on-accent: #ffffff;
+}
+:root[data-theme='light'][data-accent='salvia'] { --accent: #35704a; }
+:root[data-theme='light'][data-accent='koppar'] { --accent: #9a5129; }
+:root[data-theme='light'][data-accent='ros'] { --accent: #a33d5c; }
+:root[data-theme='light'][data-accent='lavendel'] { --accent: #5550a8; }
+:root[data-theme='light'][data-accent='grafit'] { --accent: #2a2a2f; }
+
+@layer base {
+  html, body, #root { height: 100%; }
+  body { background: var(--bg); color: var(--ink); font-size: 14px; line-height: 1.5; -webkit-font-smoothing: antialiased; overflow: hidden; }
+  button, [role='button'], summary, select { cursor: pointer; }
+  button:disabled { cursor: default; opacity: 0.45; }
+  :focus-visible { outline: 2px solid var(--accent); outline-offset: 1px; }
+  ::selection { background: color-mix(in srgb, var(--accent) 35%, transparent); }
+  * { scrollbar-width: thin; scrollbar-color: var(--strong) transparent; }
+  dialog { color: inherit; }
+  dialog::backdrop { background: rgb(0 0 0 / 0.55); }
+}
+
+@layer components {
+  .field {
+    width: 100%; min-height: 36px; border-radius: 8px; border: 1px solid var(--line); background: var(--raised);
+    padding: 6px 10px; color: var(--ink); transition: border-color 0.15s;
+  }
+  .field:hover { border-color: var(--strong); }
+  .field:focus { outline: none; border-color: var(--accent); }
+  .field::placeholder, .plain::placeholder { color: var(--faint); }
+  .plain { background: transparent; outline: none; width: 100%; }
+  .card { border: 1px solid var(--line); background: var(--panel); border-radius: 12px; }
+  @media (pointer: coarse) { .field, .plain { font-size: 16px; } .field { min-height: 42px; } }
+}
+
+@keyframes rise { from { opacity: 0; transform: translateY(6px); } }
+@keyframes slide { from { opacity: 0; transform: translateX(24px); } }
+.rise { animation: rise 0.2s ease-out; }
+.slide { animation: slide 0.22s ease-out; }
+@media (prefers-reduced-motion: reduce) { *, *::before, *::after { animation: none !important; transition: none !important; } }
